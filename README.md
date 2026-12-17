@@ -6,6 +6,4 @@
 [![@tuannvm](https://img.shields.io/badge/X-000000?logo=x&logoColor=white)](https://x.com/tuannvm)
 [![Website](https://img.shields.io/badge/tuannvm.com-000000?logo=safari&logoColor=white)](https://tuannvm.com/)
 
-![Metrics](./metrics.svg)
-
 </div>
