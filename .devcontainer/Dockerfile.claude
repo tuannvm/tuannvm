@@ -1,24 +1,8 @@
 # Multi-stage build for smaller, more secure image
-FROM golang:1.24-bookworm AS ccc-builder
-
-# Build arguments for version pinning
-ARG CCC_VERSION=latest
-ARG CCC_REF=main
-
-# Install build dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    git \
-    ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-
-# Clone and build CCC
-WORKDIR /src
-RUN if [ "$CCC_VERSION" = "latest" ]; then \
-        git clone --depth 1 https://github.com/tuannvm/ccc.git .; \
-    else \
-        git clone --depth 1 --branch "${CCC_VERSION}" https://github.com/tuannvm/ccc.git .; \
-    fi
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ccc .
+# Consume the prebuilt CCC image published from tuannvm/ccc so the source can stay private.
+# Pinned to a released version; override only deliberately.
+ARG CCC_VERSION=0.1.6
+FROM ghcr.io/tuannvm/ccc:${CCC_VERSION} AS ccc-builder
 
 # Runtime stage - Alpine for Apple Container arm64 compatibility
 FROM alpine:3.21
@@ -64,8 +48,8 @@ RUN curl -fsSL https://github.com/krallin/tini/releases/download/v0.19.0/tini-st
 RUN printf '#!/bin/sh\n# Fix DNS for Apple Containers if DNS is broken\nif [ ! -s /etc/resolv.conf ] || ! grep -q "nameserver" /etc/resolv.conf 2>/dev/null; then\n  if [ -w /etc/resolv.conf ]; then\n    echo "nameserver 8.8.8.8" > /etc/resolv.conf\n    echo "nameserver 8.8.4.4" >> /etc/resolv.conf\n  fi\nfi\nexit 0\n' > /usr/local/bin/fix-dns && \
     chmod +x /usr/local/bin/fix-dns
 
-# Copy CCC binary from builder
-COPY --from=ccc-builder /out/ccc /usr/local/bin/ccc
+# Copy CCC binary from the prebuilt image
+COPY --from=ccc-builder /app/ccc /usr/local/bin/ccc
 RUN chmod +x /usr/local/bin/ccc
 
 # Create non-root user

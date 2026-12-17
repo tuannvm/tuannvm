@@ -62,4 +62,4 @@ jobs:
           cache-to: type=gha,mode=max
           build-args: |
             CLAUDE_VERSION=latest
-            CCC_VERSION=latest
+            CCC_VERSION=0.1.6
